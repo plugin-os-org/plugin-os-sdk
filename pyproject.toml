@@ -1,0 +1,20 @@
+[project]
+name = "plugin-os-sdk"
+version = "0.1.0"
+description = "Plugin OS SDK: manifest models and plugin context interfaces"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "pydantic>=2.10",
+  "packaging>=24",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/plugin_os_sdk"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
