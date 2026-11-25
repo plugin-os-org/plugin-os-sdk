@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 import tomllib
 from pathlib import Path
-from typing import Literal, Any
+from typing import Any, Literal
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
@@ -13,6 +13,7 @@ from .errors import ManifestValidationError, UnsupportedManifestVersion
 PLUGIN_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 CAPABILITY_TAG_RE = re.compile(r"^capability:[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
+
 
 class RequiresSpec(BaseModel):
     model_config = {"extra": "forbid", "frozen": True}
@@ -39,6 +40,7 @@ class RequiresSpec(BaseModel):
                 raise ValueError(f"invalid capability tag in requires.soft: {tag!r}")
         return v
 
+
 class ProvidesSpec(BaseModel):
     model_config = {"extra": "forbid", "frozen": True}
     capabilities: list[str] = Field(default_factory=list)
@@ -50,8 +52,11 @@ class ProvidesSpec(BaseModel):
             raise ValueError("provides.capabilities contains duplicate tags")
         for tag in v:
             if not CAPABILITY_TAG_RE.match(tag):
-                raise ValueError(f"invalid capability tag in provides.capabilities: {tag!r}")
+                raise ValueError(
+                    f"invalid capability tag in provides.capabilities: {tag!r}"
+                )
         return v
+
 
 class StorageSpec(BaseModel):
     model_config = {"extra": "forbid", "frozen": True}
@@ -61,12 +66,16 @@ class StorageSpec(BaseModel):
     @model_validator(mode="after")
     def _quota_requires_storage(self) -> StorageSpec:
         if not self.required and self.quota_mb is not None:
-            raise ValueError("storage.quota_mb cannot be set when storage.required=false")
+            raise ValueError(
+                "storage.quota_mb cannot be set when storage.required=false"
+            )
         return self
+
 
 class NetworkAllowlist(BaseModel):
     model_config = {"extra": "forbid", "frozen": True}
     allow: list[str] = Field(..., min_length=1)
+
 
 class PermissionsSpec(BaseModel):
     model_config = {"extra": "forbid", "frozen": True}
@@ -77,8 +86,10 @@ class PermissionsSpec(BaseModel):
     subprocess: bool = False
     allow_degraded_sandbox: bool = False
 
+
 class PluginManifest(BaseModel):
     """manifest schema v1 的根模型。"""
+
     model_config = {"extra": "forbid", "frozen": True}
 
     id: str = Field(..., min_length=2, max_length=64)
@@ -143,7 +154,9 @@ class PluginManifest(BaseModel):
             raise ValueError(f"plugin {self.id!r} cannot hard-depend on itself")
         return self
 
+
 MANIFEST_MODELS: dict[str, type[BaseModel]] = {"1": PluginManifest}
+
 
 def parse_manifest(toml_dict: dict[str, Any]) -> PluginManifest:
     mv = toml_dict.get("manifest_version", "1.0")
@@ -152,11 +165,14 @@ def parse_manifest(toml_dict: dict[str, Any]) -> PluginManifest:
     major = mv.split(".")[0]
     model = MANIFEST_MODELS.get(major)
     if model is None:
-        raise UnsupportedManifestVersion(f"unsupported manifest major version {major!r}")
+        raise UnsupportedManifestVersion(
+            f"unsupported manifest major version {major!r}"
+        )
     try:
         return model.model_validate(toml_dict)  # type: ignore[return-value]
     except ValidationError as e:
         raise ManifestValidationError(str(e)) from e
+
 
 def load_manifest(path: str | Path) -> PluginManifest:
     p = Path(path)
