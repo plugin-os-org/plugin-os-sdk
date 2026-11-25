@@ -2,14 +2,15 @@
 @file ctx.py
 @brief 定义了SDK向插件段暴露的协议接口.
 @details
-@    包含插件上下文、能力代理、存储代理、日志代理、文件系统代理和网络代理等协议定义，以及插件基类.
-@    CapabilityProxy 插件访问宿主/外部能力的协议, 通过它可以调用宿主/外部能力方法.
-@    StorageFacade 插件访问宿主存储能力的代理对象, 通过它可以进行键值存储操作.
-@    LoggerFacade 插件访问宿主日志能力的代理对象, 通过它可以记录不同级别的日志.
-@    FsFacade 插件访问宿主文件系统能力的代理对象, 通过它可以进行文件读写操作.
-@    NetFacade 插件访问宿主网络能力的代理对象, 通过它可以发起 HTTP 请求.
-@    PluginContext 插件在 on_enable 时拿到的上下文, 包含插件ID、配置、服务获取、能力调用、事件发布订阅等方法.
-@    BasePlugin 插件基类, 子类实现生命周期钩子，不直接操作宿主内部对象. 包含 on_enable、on_disable、on_shutdown 和 on_config_change 等方法.
+- 包含插件上下文、能力代理、存储代理、日志代理、文件系统代理和网络代理等协议定义，以及插件基类.
+- CapabilityProxy 插件访问宿主/外部能力的协议, 通过它可以调用宿主/外部能力方法.
+- StorageFacade 插件访问宿主存储能力的代理对象, 通过它可以进行键值存储操作.
+- LoggerFacade 插件访问宿主日志能力的代理对象, 通过它可以记录不同级别的日志.
+- FsFacade 插件访问宿主文件系统能力的代理对象, 通过它可以进行文件读写操作.
+- NetFacade 插件访问宿主网络能力的代理对象, 通过它可以发起 HTTP 请求.
+- PluginContext 插件在 on_enable 时拿到的上下文, 包含插件ID、配置、服务获取、能力调用、事件发布订阅等方法.
+- BasePlugin 插件基类, 子类实现生命周期钩子，不直接操作宿主内部对象. 包含 on_enable、on_disable、on_shutdown 和 on_config_change 等方法.
+```
 """
 
 from __future__ import annotations
