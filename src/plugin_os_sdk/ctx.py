@@ -175,7 +175,7 @@ class FsFacade(Protocol):
 
     Functions:
         read 读取指定文件，返回字节对象
-        write 读取指定文件
+        write 写入数据到指定文件
     """
 
     def read(self, path: str) -> bytes:
@@ -249,7 +249,14 @@ class PluginContext(Protocol):
     config: dict[str, Any]
 
     def get_service(self, name: str) -> Any | None:
-        """获取 Internal 服务代理（如 'logger', 'storage', 'metrics'）."""
+        """获取 Internal 服务代理（如 'logger', 'storage', 'metrics'）.
+
+        Args:
+            name (str): 服务名称
+
+        Returns:
+            Any | None: 服务代理对象或 None
+        """
         ...
 
     async def call(
@@ -258,21 +265,71 @@ class PluginContext(Protocol):
         method: str,
         params: dict[str, Any] | None = None,
         timeout: float = 30.0,
-    ) -> Any: ...
-    async def emit(self, topic: str, payload: dict[str, Any]) -> None: ...
+    ) -> Any:
+        """调用宿主/外部能力方法.
+
+        Args:
+            target (str): 目标插件/宿主能力
+            method (str): 能力名称
+            params (dict[str, Any] | None, optional): 请求参数. Defaults to None.
+            timeout (float, optional): 超时时间. Defaults to 30.0.
+
+        Returns:
+            Any: 响应数据
+        """
+        ...
+
+    async def emit(self, topic: str, payload: dict[str, Any]) -> None:
+        """发布事件到宿主/外部能力.
+
+        Args:
+            topic (str): 事件主题
+            payload (dict[str, Any]): 事件负载
+        """
+        ...
+
     async def subscribe(
         self, topic: str, handler: Callable[[str, dict[str, Any]], Awaitable[None]]
-    ) -> None: ...
+    ) -> None:
+        """订阅宿主/外部能力事件.
+
+        Args:
+            topic (str): 事件主题
+            handler (Callable[[str, dict[str, Any]], Awaitable[None]]): 事件处理回调函数
+        """
+        ...
+
     def resolve_capability(
         self, capability: str, domain: str | None = None
-    ) -> CapabilityProxy | None: ...
+    ) -> CapabilityProxy | None:
+        """解析能力名称，返回对应的 CapabilityProxy 或 None.
+
+        Args:
+            capability (str): 能力名称
+            domain (str | None, optional): 负责该能力的插件名称，空则自动检索. Defaults to None.
+
+        Returns:
+            CapabilityProxy | None: 对应的能力代理对象或 None
+        """
+        ...
 
 
 class BasePlugin:
-    """插件基类.子类实现生命周期钩子，不直接操作宿主内部对象."""
+    """插件基类.子类实现生命周期钩子，不直接操作宿主内部对象.
+
+    Functions:
+        on_enable 插件被启用时触发，获取 PluginContext 对象.
+        on_disable 插件被禁用时触发，释放 on_enable 中获取的资源.
+        on_shutdown 子进程退出前的最后清理.
+        on_config_change 配置热重载时触发（需配合 LifecycleManager 的控制面指令）.
+    """
 
     async def on_enable(self, ctx: PluginContext) -> None:
-        """注册路由、订阅事件、启动后台任务."""
+        """插件被启用时触发，获取 PluginContext 对象.
+
+        Args:
+            ctx (PluginContext): 插件上下文对象
+        """
 
     async def on_disable(self) -> None:
         """释放 on_enable 中获取的资源."""
@@ -281,4 +338,8 @@ class BasePlugin:
         """子进程退出前的最后清理."""
 
     async def on_config_change(self, new_config: dict[str, Any]) -> None:
-        """配置热重载时触发（需配合 LifecycleManager 的控制面指令）."""
+        """配置热重载时触发（需配合 LifecycleManager 的控制面指令）.
+
+        Args:
+            new_config (dict[str, Any]): 新的配置字典
+        """
