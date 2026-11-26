@@ -1,5 +1,3 @@
-"""plugin_os_sdk 的核心模块,引出了插件开发所需的基础类,协议,错误类型和工具函数."""
-
 from .ctx import (
     BasePlugin,
     CapabilityProxy,
@@ -16,7 +14,7 @@ from .errors import (
     PluginPermissionError,
     UnsupportedManifestVersion,
 )
-from .log import LogExtra
+from .log import LogExtra, TuiLocalLogger
 from .manifest import (
     NetworkAllowlist,
     PermissionsSpec,
@@ -27,7 +25,6 @@ from .manifest import (
     load_manifest,
     parse_manifest,
 )
-from .tui_ctx import TuiContext
 
 __all__ = [
     "AmbiguousCapability",
@@ -48,7 +45,7 @@ __all__ = [
     "RequiresSpec",
     "StorageFacade",
     "StorageSpec",
-    "TuiContext",
+    "TuiLocalLogger",
     "UnsupportedManifestVersion",
     "load_manifest",
     "parse_manifest",
