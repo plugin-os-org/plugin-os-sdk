@@ -1,5 +1,5 @@
-"""
-@file ctx.py
+"""!
+@file src/plugin_os_sdk/ctx.py
 @brief 定义了SDK向插件段暴露的协议接口.
 @details
 - 包含插件上下文、能力代理、存储代理、日志代理、文件系统代理和网络代理等协议定义，以及插件基类.
@@ -195,7 +195,6 @@ class FsFacade(Protocol):
         Args:
             path (str): 文件路径
             data (bytes): 要写入的数据
-            bytes: 写入的字节
         """
         ...
 
