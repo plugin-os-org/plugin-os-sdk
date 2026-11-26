@@ -20,12 +20,22 @@ from .ctx import LoggerFacade
 
 
 class LogExtra(ABC):
-    """
-    插件日志扩展字段基类，要求子类使用 @dataclass 修饰。
+    """插件日志扩展字段基类，要求子类使用 @dataclass 修饰。
+
+    Functions:
+        to_dict: 将 dataclass 转换为字典。
     """
 
     def to_dict(self) -> dict[str, Any]:
-        """将 dataclass 转换为字典."""
+        """将 dataclass 转换为字典.
+
+        Returns:
+            dict[str, Any]: dataclass 转换后的字典表示。
+
+        Raises:
+            TypeError: 如果子类未使用 @dataclass 修饰，则抛出异常
+        """
+
         if is_dataclass(self):
             result: dict[str, Any] = asdict(self)
             return result
@@ -33,12 +43,32 @@ class LogExtra(ABC):
 
 
 class TuiLocalLogger(LoggerFacade):
-    """
-    专供 TUI 插件使用的日志实现。
-    不写入 stdout/stderr，而是写入内存环形队列和独立的文件，供 UI 组件轮询拉取。
+    """专供 TUI 插件使用的日志实现。不写入 stdout/stderr，而是写入内存环形队列和独立的文件，供 UI 组件轮询拉取。
+
+    Args:
+        plugin_id (str): 插件 ID，用于区分不同插件的日志。
+        max_queue_size (int, optional): 内存队列的最大容量。Defaults to 1000.
+
+    Attributes:
+        plugin_id (str): 插件 ID，用于区分不同插件的日志。
+        _queue (deque): 内存队列，用于存储日志记录。
+        _log_file (Path): 日志文件路径。
+
+    Functions:
+        debug: 记录调试级别日志。
+        info: 记录信息级别日志。
+        warning: 记录警告级别日志。
+        error: 记录错误级别日志。
+        pop_logs: 取出并清空当前的日志缓存，供 TUI 框架通过定时器拉取渲染。
     """
 
     def __init__(self, plugin_id: str, max_queue_size: int = 1000) -> None:
+        """初始化 TuiLocalLogger 实例。
+
+        Args:
+            plugin_id (str): 插件 ID，用于区分不同插件的日志。
+            max_queue_size (int, optional): 内存队列的最大容量。Defaults to 1000.
+        """
         self.plugin_id = plugin_id
         self._queue: deque[dict[str, Any]] = deque(maxlen=max_queue_size)
         self._lock = threading.Lock()
@@ -56,6 +86,13 @@ class TuiLocalLogger(LoggerFacade):
     def _log(
         self, level: str, message: str, extra: LogExtra | dict[str, Any] | None = None
     ) -> None:
+        """记录日志。
+
+        Args:
+            level (str): 日志级别。
+            message (str): 日志消息。
+            extra (LogExtra | dict[str, Any] | None, optional): 额外日志信息。Defaults to None.
+        """
         record: dict[str, Any] = {
             "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "level": level.upper(),
@@ -92,25 +129,53 @@ class TuiLocalLogger(LoggerFacade):
     def debug(
         self, message: str, extra: LogExtra | dict[str, Any] | None = None
     ) -> None:
+        """记录调试级别日志。
+
+        Args:
+            message (str): 日志消息。
+            extra (LogExtra | dict[str, Any] | None, optional): 额外日志信息。Defaults to None.
+        """
         self._log("DEBUG", message, extra)
 
     def info(
         self, message: str, extra: LogExtra | dict[str, Any] | None = None
     ) -> None:
+        """记录信息级别日志。
+
+        Args:
+            message (str): 日志消息。
+            extra (LogExtra | dict[str, Any] | None, optional): 额外日志信息。Defaults to None.
+        """
         self._log("INFO", message, extra)
 
     def warning(
         self, message: str, extra: LogExtra | dict[str, Any] | None = None
     ) -> None:
+        """记录警告级别日志。
+
+        Args:
+            message (str): 日志消息。
+            extra (LogExtra | dict[str, Any] | None, optional): 额外日志信息。Defaults to None.
+        """
         self._log("WARNING", message, extra)
 
     def error(
         self, message: str, extra: LogExtra | dict[str, Any] | None = None
     ) -> None:
+        """记录错误级别日志。
+
+        Args:
+            message (str): 日志消息。
+            extra (LogExtra | dict[str, Any] | None, optional): 额外日志信息。Defaults to None.
+        """
         self._log("ERROR", message, extra)
 
     def pop_logs(self) -> list[dict[str, Any]]:
-        """取出并清空当前的日志缓存，供 TUI 框架通过定时器拉取渲染。"""
+        """取出并清空当前的日志缓存，供 TUI 框架通过定时器拉取渲染。
+
+        Returns:
+            list[dict[str, Any]]: 当前缓存的日志记录列表。
+        """
         with self._lock:
             logs = list(self._queue)
             self._queue.clear()
