@@ -23,7 +23,7 @@ HIDE_UNDOC_CLASSES     = NO
 #---------------------------------------------------------------------------
 # Configuration options related to the input files
 #---------------------------------------------------------------------------
-INPUT                  = ./src ./tests
+INPUT                  = ./src/plugin_os_sdk ./tests
 FILE_PATTERNS          = *.py
 RECURSIVE              = YES
 
@@ -46,9 +46,6 @@ OPTIMIZE_OUTPUT_JAVA   = YES
 
 # 启用 Python Docstring 解析
 PYTHON_DOCSTRING       = YES
-
-# 启用 Google 风格 Docstring 支持（解析 Args, Returns, Raises 等）
-GOOGLE_DOCS            = YES
 
 # 自动提取第一行作为简短描述
 JAVADOC_AUTOBRIEF      = YES

@@ -10,7 +10,6 @@
 - NetFacade 插件访问宿主网络能力的代理对象, 通过它可以发起 HTTP 请求.
 - PluginContext 插件在 on_enable 时拿到的上下文, 包含插件ID、配置、服务获取、能力调用、事件发布订阅等方法.
 - BasePlugin 插件基类, 子类实现生命周期钩子，不直接操作宿主内部对象. 包含 on_enable、on_disable、on_shutdown 和 on_config_change 等方法.
-```
 """
 
 from __future__ import annotations
