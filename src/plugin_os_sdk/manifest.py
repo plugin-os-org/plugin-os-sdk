@@ -24,7 +24,7 @@ import re
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
@@ -448,14 +448,14 @@ def register_manifest_parser(
     MANIFEST_PARSERS[major] = parser
 
 
-def parse_manifest(toml_dict: dict[str, Any]) -> ManifestBase:
+def parse_manifest(toml_dict: dict[str, Any]) -> PluginManifest:
     """将 TOML 字典解析为对应版本的 manifest 模型。
 
     Args:
         toml_dict (dict[str, Any]): TOML 字典。
 
     Returns:
-        ManifestBase: 与 manifest 主版本对应的模型实例。
+        PluginManifest: 与 manifest 主版本对应的模型实例。
 
     Raises:
         UnsupportedManifestVersion:
@@ -479,19 +479,19 @@ def parse_manifest(toml_dict: dict[str, Any]) -> ManifestBase:
         )
 
     try:
-        return parser(toml_dict)
+        return cast(PluginManifest, parser(toml_dict))
     except ValidationError as error:
         raise ManifestValidationError(str(error)) from error
 
 
-def load_manifest(path: str | Path) -> ManifestBase:
+def load_manifest(path: str | Path) -> PluginManifest:
     """从文件加载 manifest 并解析为对应版本的模型。
 
     Args:
         path (str | Path): manifest TOML 文件路径。
 
     Returns:
-        ManifestBase: 与文件中 manifest 主版本对应的模型实例。
+        PluginManifest: 与文件中 manifest 主版本对应的模型实例。
 
     Raises:
         FileNotFoundError: manifest 文件不存在时抛出。
