@@ -23,13 +23,12 @@ HIDE_UNDOC_CLASSES     = NO
 #---------------------------------------------------------------------------
 # Configuration options related to the input files
 #---------------------------------------------------------------------------
-INPUT                  = ./src
+INPUT                  = ./src ./tests
 FILE_PATTERNS          = *.py
 RECURSIVE              = YES
 
-# 排除测试和缓存目录
-EXCLUDE                = ./tests \
-                         ./docs \
+# 排除生成目录和缓存目录
+EXCLUDE                = ./docs \
                          ./build \
                          ./dist \
                          ./.venv
