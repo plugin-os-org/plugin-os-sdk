@@ -1,15 +1,6 @@
-"""
-@file tests/test_errors.py
-@brief: 使用 pytest 框架测试 plugin_os_sdk 的异常类型。
-@details:
-- test_manifest_validation_error: 测试 Manifest 校验异常的类型、消息和参数。
-- test_unsupported_manifest_version_is_validation_error: 测试不支持的 Manifest 版本异常继承关系。
-- test_ambiguous_capability_attributes_and_message: 测试能力歧义异常的属性和消息。
-- test_ambiguous_capability_can_be_raised: 测试能力歧义异常可正常抛出。
-- test_capability_unavailable_preserves_message: 测试能力不可用异常保留消息和参数。
-- test_plugin_permission_error_attributes_and_message: 测试插件权限异常的属性和消息。
-- test_plugin_permission_error_can_be_raised: 测试插件权限异常可正常抛出。
+"""测试 ``plugin_os_sdk`` 对外提供的异常类型。
 
+测试覆盖异常继承关系、构造参数属性、格式化消息和常规异常传播。
 """
 
 import pytest
@@ -24,7 +15,11 @@ from plugin_os_sdk.errors import (
 
 
 def test_manifest_validation_error() -> None:
-    """Manifest 校验异常应保留消息和异常参数。"""
+    """验证 manifest 校验异常会保留消息和参数。
+
+    Returns:
+        无返回值。
+    """
     error = ManifestValidationError("invalid manifest")
 
     assert isinstance(error, Exception)
@@ -33,7 +28,11 @@ def test_manifest_validation_error() -> None:
 
 
 def test_unsupported_manifest_version_is_validation_error() -> None:
-    """不支持的 Manifest 版本异常应继承 Manifest 校验异常。"""
+    """验证不支持版本异常继承自 manifest 校验异常。
+
+    Returns:
+        无返回值。
+    """
     error = UnsupportedManifestVersion("unsupported manifest version")
 
     assert isinstance(error, ManifestValidationError)
@@ -41,7 +40,11 @@ def test_unsupported_manifest_version_is_validation_error() -> None:
 
 
 def test_ambiguous_capability_attributes_and_message() -> None:
-    """能力歧义异常应保留能力名、匹配列表和格式化消息。"""
+    """验证能力歧义异常会保留请求名称和匹配结果。
+
+    Returns:
+        无返回值。
+    """
     matches = ["storage.blob", "storage.file"]
     error = AmbiguousCapability("storage", matches)
 
@@ -54,13 +57,21 @@ def test_ambiguous_capability_attributes_and_message() -> None:
 
 
 def test_ambiguous_capability_can_be_raised() -> None:
-    """能力歧义异常应可通过 pytest.raises 捕获。"""
+    """验证能力歧义异常可以引发并由 pytest 捕获。
+
+    Returns:
+        无返回值。
+    """
     with pytest.raises(AmbiguousCapability, match="ambiguous across domains"):
         raise AmbiguousCapability("network", ["network.http", "network.tcp"])
 
 
 def test_capability_unavailable_preserves_message() -> None:
-    """能力不可用异常应保留传入的消息和异常参数。"""
+    """验证能力不可用异常会保留消息和参数。
+
+    Returns:
+        无返回值。
+    """
     error = CapabilityUnavailable("capability unavailable")
 
     assert str(error) == "capability unavailable"
@@ -68,7 +79,11 @@ def test_capability_unavailable_preserves_message() -> None:
 
 
 def test_plugin_permission_error_attributes_and_message() -> None:
-    """插件权限异常应保留操作、目标、声明权限和格式化消息。"""
+    """验证权限异常会保留操作详情和格式化后的消息。
+
+    Returns:
+        无返回值。
+    """
     declared = ["fs_read:/data/input", "network:false"]
     error = PluginPermissionError("fs_read", "/data/secret", declared)
 
@@ -83,6 +98,10 @@ def test_plugin_permission_error_attributes_and_message() -> None:
 
 
 def test_plugin_permission_error_can_be_raised() -> None:
-    """插件权限异常应可通过 pytest.raises 捕获。"""
+    """验证权限异常可以引发并由 pytest 捕获。
+
+    Returns:
+        无返回值。
+    """
     with pytest.raises(PluginPermissionError, match="permission denied"):
         raise PluginPermissionError("subprocess", "python", [])

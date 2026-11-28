@@ -1,27 +1,7 @@
-"""
-@file tests/test_manifest.py
-@brief: 使用 pytest 框架 测试插件 Manifest 的解析和验证逻辑。
-@details:
-- test_valid_manifest: 测试完全合法的 Manifest 解析。
-- test_invalid_id_rejected: 测试非法 ID 的拒绝情况。
-- test_non_semver_version_rejected: 测试非 SemVer 版本的拒绝情况。
-- test_self_dependency_rejected: 测试插件自依赖的拒绝情况。
-- test_quota_conflict_rejected: 测试配额冲突的拒绝情况。
-- test_network_allowlist_accepted: 测试网络权限的白名单对象形态。
-- test_unsupported_manifest_major_rejected: 测试不支持的 Manifest 主版本的拒绝情况。
-- test_invalid_capability_tag_rejected: 测试非法能力标签的拒绝情况。
-- test_specifier_requires_pep440_comma: 测试 PEP 440 版本规范的逗号分隔要求。
-- test_specifier_comma_accepted: 测试合法的逗号分隔版本范围。
-- test_duplicate_dependencies_rejected: 测试重复依赖的拒绝情况。
-- test_invalid_hard_dependency_rejected: 测试非法硬依赖 ID 的拒绝情况。
-- test_duplicate_capabilities_rejected: 测试重复提供能力标签的拒绝情况。
-- test_non_string_manifest_version_rejected: 测试非字符串 manifest_version 的拒绝情况。
-- test_manifest_parser_registration: 测试自定义 Manifest 解析器的注册和调用。
-- test_duplicate_manifest_parser_registration_rejected: 测试重复注册解析器的拒绝情况。
-- test_load_manifest: 测试从 TOML 文件加载合法 Manifest。
-- test_load_manifest_file_errors: 测试 Manifest 文件不存在和 TOML 格式错误的异常。
-- test_invalid_manifest_version_format_rejected: 测试非 1.x 格式 manifest_version 的拒绝情况。
+"""测试 manifest 模型校验、解析器分派和 TOML 加载。
 
+测试模块以合法 manifest 为基准，通过覆盖指定字段测试有效输入、校验错误、
+解析器注册和文件加载行为。
 """
 
 import tempfile
@@ -79,7 +59,11 @@ def _valid_dict(**overrides: dict[Any, Any] | None | Any) -> dict[str, Any]:
 
 
 def test_valid_manifest() -> None:
-    """验证合法 Manifest 可解析，且核心嵌套字段保持预期值。"""
+    """验证有效输入会解析为包含预期嵌套值的模型。
+
+    Returns:
+        无返回值。
+    """
     # 用完整基准数据走公共解析入口，验证返回模型而非原始字典。
     m = parse_manifest(_valid_dict())
     assert m.id == "image_resizer"
@@ -95,6 +79,9 @@ def test_invalid_id_rejected() -> None:
 
     Raises:
         ManifestValidationError: 任一 ID 不符合插件 ID 格式时抛出。
+
+    Returns:
+        None.
     """
     # 大写和连字符违反 ID 字符集要求。
     with pytest.raises(ManifestValidationError):
@@ -109,6 +96,9 @@ def test_non_semver_version_rejected() -> None:
 
     Raises:
         ManifestValidationError: 版本缺少补丁段或带有不支持的前缀时抛出。
+
+    Returns:
+        None.
     """
     # 缺少补丁版本的字符串不是完整 SemVer。
     with pytest.raises(ManifestValidationError):
@@ -123,6 +113,9 @@ def test_self_dependency_rejected() -> None:
 
     Raises:
         ManifestValidationError: 硬依赖列表包含当前插件 ID 时抛出。
+
+    Returns:
+        None.
     """
     # requires.hard 使用与 Manifest id 相同的值，触发自依赖校验。
     with pytest.raises(ManifestValidationError):
@@ -134,6 +127,9 @@ def test_quota_conflict_rejected() -> None:
 
     Raises:
         ManifestValidationError: storage.required 为 False 且 quota_mb 已设置时抛出。
+
+    Returns:
+        None.
     """
     # 配额与 required=False 冲突，应由存储模型校验拒绝。
     with pytest.raises(ManifestValidationError):
@@ -144,7 +140,7 @@ def test_network_allowlist_accepted() -> None:
     """验证网络权限的白名单对象会解析为 NetworkAllowlist。
 
     Returns:
-        None: 通过对解析结果的类型和 allow 列表断言验证行为。
+        None.
     """
     # 对象形式的 network 权限应保留为结构化白名单模型。
     m = parse_manifest(
@@ -159,6 +155,9 @@ def test_unsupported_manifest_major_rejected() -> None:
 
     Raises:
         UnsupportedManifestVersion: manifest_version 主版本没有解析器时抛出。
+
+    Returns:
+        None.
     """
     # 主版本 2 尚未注册，解析器分派阶段应报出专用版本异常。
     with pytest.raises(UnsupportedManifestVersion):
@@ -170,6 +169,9 @@ def test_invalid_capability_tag_rejected() -> None:
 
     Raises:
         ManifestValidationError: 缺少前缀或标签结构不合法时抛出。
+
+    Returns:
+        None.
     """
     # provides.capabilities 缺少必需的 capability: 前缀。
     with pytest.raises(ManifestValidationError):
@@ -188,6 +190,9 @@ def test_specifier_requires_pep440_comma() -> None:
 
     Raises:
         ManifestValidationError: API 或宿主版本范围采用空格分隔时抛出。
+
+    Returns:
+        None.
     """
     # api_version 和 engines_host 共用同一版本范围校验器。
     with pytest.raises(ManifestValidationError):
@@ -200,7 +205,7 @@ def test_specifier_comma_accepted() -> None:
     """验证逗号分隔的 PEP 440 版本范围可通过解析。
 
     Returns:
-        None: 通过断言确认解析模型保留输入的版本范围。
+        None.
     """
     m = parse_manifest(_valid_dict(api_version=">=1.0,<2.0"))
     assert m.api_version == ">=1.0,<2.0"
@@ -211,6 +216,9 @@ def test_duplicate_dependencies_rejected() -> None:
 
     Raises:
         ManifestValidationError: 任一依赖列表包含重复元素时抛出。
+
+    Returns:
+        None.
     """
     # 硬依赖列表中的重复插件 ID 不允许出现。
     with pytest.raises(ManifestValidationError):
@@ -231,6 +239,9 @@ def test_invalid_hard_dependency_rejected() -> None:
 
     Raises:
         ManifestValidationError: 硬依赖 ID 含有非法字符时抛出。
+
+    Returns:
+        None.
     """
     # 大写字母和连字符均不属于硬依赖 ID 的允许字符。
     with pytest.raises(ManifestValidationError):
@@ -242,6 +253,9 @@ def test_duplicate_capabilities_rejected() -> None:
 
     Raises:
         ManifestValidationError: 提供的能力列表存在重复标签时抛出。
+
+    Returns:
+        None.
     """
     # 完全相同的 capability 标签重复出现，应触发重复项校验。
     with pytest.raises(ManifestValidationError):
@@ -262,6 +276,9 @@ def test_non_string_manifest_version_rejected() -> None:
 
     Raises:
         UnsupportedManifestVersion: manifest_version 类型不是字符串时抛出。
+
+    Returns:
+        None.
     """
     # 数值类型无法安全用于主版本分派，应报告版本类型错误。
     with pytest.raises(UnsupportedManifestVersion, match="must be a string"):
@@ -273,6 +290,9 @@ def test_invalid_manifest_version_format_rejected() -> None:
 
     Raises:
         ManifestValidationError: manifest_version 不是 1.数字 格式时抛出。
+
+    Returns:
+        None.
     """
     # 主版本 1 会进入 v1 模型校验，非法次版本由字段校验器拒绝。
     with pytest.raises(ManifestValidationError):
@@ -284,6 +304,9 @@ def test_manifest_parser_registration(monkeypatch: pytest.MonkeyPatch) -> None:
 
     Args:
         monkeypatch (pytest.MonkeyPatch): 隔离全局解析器注册表，防止污染其他测试。
+
+    Returns:
+        None.
     """
     # 使用注册表副本，使本测试注册的解析器不会影响其他用例。
     monkeypatch.setattr(
@@ -314,6 +337,9 @@ def test_duplicate_manifest_parser_registration_rejected() -> None:
 
     Raises:
         ValueError: 目标主版本已经存在解析器时抛出。
+
+    Returns:
+        None.
     """
     # v1 解析器已在模块初始化时注册，再次注册应失败。
     with pytest.raises(ValueError, match="already registered"):
@@ -325,6 +351,9 @@ def test_load_manifest() -> None:
 
     Notes:
         临时目录用于隔离文件系统状态，并在测试结束时自动清理。
+
+    Returns:
+        None.
     """
     with tempfile.TemporaryDirectory() as temp_dir:
         manifest_path = Path(temp_dir) / "manifest.toml"
@@ -352,6 +381,9 @@ def test_load_manifest_file_errors() -> None:
 
     Notes:
         两种失败使用同一隔离目录，但通过不同文件状态触发。
+
+    Returns:
+        None.
     """
     with tempfile.TemporaryDirectory() as temp_dir:
         temp_path = Path(temp_dir)

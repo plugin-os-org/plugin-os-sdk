@@ -1,14 +1,6 @@
-"""
-@file tests/test_log.py
-@brief: 使用 pytest 框架测试日志扩展字段和 TUI 本地日志。
-@details:
-- test_log_extra_converts_dataclass_to_dict: 测试 dataclass 日志扩展字段的转换。
-- test_log_extra_requires_dataclass: 测试非 dataclass 扩展字段的拒绝行为。
-- test_tui_logger_writes_levels_to_queue_and_file: 测试各级日志写入队列和文件。
-- test_tui_logger_queue_is_bounded_and_pop_clears: 测试日志队列容量限制和清空行为。
-- test_tui_logger_falls_back_when_log_directory_cannot_be_created: 测试日志目录创建失败时的降级。
-- test_tui_logger_reports_file_write_failure: 测试日志文件写入失败时保留内存日志并报告错误。
+"""测试结构化日志字段和 TUI 本地日志器。
 
+测试覆盖 dataclass 转换、内存队列行为、文件输出，以及文件系统操作失败时的降级处理。
 """
 
 import json
@@ -24,13 +16,11 @@ from plugin_os_sdk.log import LogExtra, TuiLocalLogger
 
 @dataclass
 class ExampleLogExtra(LogExtra):
-    """测试用日志扩展字段。
+    """为结构化日志测试提供 dataclass 字段。
 
-    用于验证 dataclass 扩展字段可转换为普通字典，并能被日志记录序列化。
+    此测试模型用于确认结构化字段可正确转换和序列化，且不会丢失值。
 
-    Attributes:
-        request_id (str): 请求标识。
-        retry (int): 当前重试次数。
+    ``request_id`` 和 ``retry`` 字段分别提供字符串和整数值。
     """
 
     request_id: str
@@ -38,15 +28,19 @@ class ExampleLogExtra(LogExtra):
 
 
 class NonDataclassLogExtra(LogExtra):
-    """用于验证未使用 dataclass 时 LogExtra.to_dict 会报错的测试类。
+    """为错误路径测试提供一个非 dataclass 实现。
 
     Notes:
-        该类有意不使用 @dataclass，以覆盖 to_dict 的错误分支。
+        此类特意不使用 dataclass 装饰，以触发 ``to_dict`` 的错误路径。
     """
 
 
 def test_log_extra_converts_dataclass_to_dict() -> None:
-    """验证 dataclass 扩展字段转换后的字典保留全部字段和值。"""
+    """验证 dataclass 转换会保留所有字段和值。
+
+    Returns:
+        无返回值。
+    """
     # 准备包含不同类型字段的扩展对象，确保转换不遗漏字段。
     extra = ExampleLogExtra(request_id="req-123", retry=2)
 
@@ -55,7 +49,11 @@ def test_log_extra_converts_dataclass_to_dict() -> None:
 
 
 def test_log_extra_requires_dataclass() -> None:
-    """验证普通 LogExtra 子类调用 to_dict 时明确报错。"""
+    """验证 ``to_dict`` 会拒绝非 dataclass 子类。
+
+    Returns:
+        无返回值。
+    """
     # 该子类未使用 dataclass，转换操作必须拒绝而不能返回空结果。
     with pytest.raises(TypeError, match="must be a @dataclass"):
         NonDataclassLogExtra().to_dict()
@@ -64,10 +62,13 @@ def test_log_extra_requires_dataclass() -> None:
 def test_tui_logger_writes_levels_to_queue_and_file(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """验证四种日志级别同时写入内存队列和 JSON Lines 文件。
+    """验证所有日志级别都会写入内存和 JSON Lines 文件。
 
     Args:
-        monkeypatch (pytest.MonkeyPatch): 将工作目录临时切换到隔离目录。
+        monkeypatch: 将工作目录切换到隔离的临时目录。
+
+    Returns:
+        无返回值。
     """
     # 日志器使用相对路径写文件，因此先记录并在测试结束前恢复原目录。
     original_cwd = Path.cwd()
@@ -109,10 +110,13 @@ def test_tui_logger_writes_levels_to_queue_and_file(
 def test_tui_logger_queue_is_bounded_and_pop_clears(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """验证队列达到上限后淘汰旧记录，读取后清空队列。
+    """验证有界队列会保留最近记录，并在读取时清空。
 
     Args:
-        monkeypatch (pytest.MonkeyPatch): 将日志文件写入限制在隔离目录。
+        monkeypatch: 将工作目录切换到隔离的临时目录。
+
+    Returns:
+        无返回值。
     """
     # 使用容量为 2 的队列写入 3 条记录，验证环形队列保留最新两条。
     original_cwd = Path.cwd()
@@ -136,11 +140,14 @@ def test_tui_logger_falls_back_when_log_directory_cannot_be_created(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """验证日志目录创建失败后使用 fallback 文件继续记录日志。
+    """验证目录创建失败时会回退到本地日志文件。
 
     Args:
-        monkeypatch (pytest.MonkeyPatch): 隔离工作目录并模拟目录创建失败。
-        capsys (pytest.CaptureFixture[str]): 捕获初始化失败时的 stderr 提示。
+        monkeypatch: 隔离工作目录并模拟 mkdir 失败。
+        capsys: 捕获初始化时写入 stderr 的警告。
+
+    Returns:
+        无返回值。
     """
     # 记录当前目录，避免临时目录退出时工作目录仍指向已删除路径。
     original_cwd = Path.cwd()
@@ -148,15 +155,18 @@ def test_tui_logger_falls_back_when_log_directory_cannot_be_created(
         monkeypatch.chdir(Path(temp_dir))
 
         def fail_mkdir(self: Path, *args: Any, **kwargs: Any) -> None:
-            """模拟日志目录创建失败。
+            """不创建日志目录，而是引发 I/O 错误。
 
             Args:
-                self (Path): 被调用的目录路径。
-                *args (Any): Path.mkdir 的位置参数。
-                **kwargs (Any): Path.mkdir 的关键字参数。
+                self: 接收 ``mkdir`` 调用的 Path 实例。
+                *args: 传递给 ``Path.mkdir`` 的位置参数。
+                **kwargs: 传递给 ``Path.mkdir`` 的关键字参数。
 
             Raises:
-                OSError: 模拟文件系统拒绝创建目录。
+                OSError: 始终引发，用于模拟文件系统故障。
+
+            Returns:
+                无返回值。
             """
             raise OSError("directory unavailable")
 
@@ -185,11 +195,14 @@ def test_tui_logger_reports_file_write_failure(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """验证文件写入失败时日志仍保留在内存并发出错误提示。
+    """验证写入失败时内存中的记录仍会保留，且错误会被报告。
 
     Args:
-        monkeypatch (pytest.MonkeyPatch): 隔离工作目录并模拟文件打开失败。
-        capsys (pytest.CaptureFixture[str]): 捕获写入失败时的 stderr 提示。
+        monkeypatch: 隔离工作目录并模拟 open 失败。
+        capsys: 捕获写入失败时发送到 stderr 的消息。
+
+    Returns:
+        无返回值。
     """
     # 使用独立目录，避免本测试与其他日志文件相互影响。
     original_cwd = Path.cwd()
@@ -198,14 +211,17 @@ def test_tui_logger_reports_file_write_failure(
         logger = TuiLocalLogger("write_failure")
 
         def fail_open(*args: Any, **kwargs: Any) -> Any:
-            """模拟日志文件打开失败。
+            """不打开日志文件，而是引发 I/O 错误。
 
             Args:
-                *args (Any): open 的位置参数。
-                **kwargs (Any): open 的关键字参数。
+                *args: 传递给 ``open`` 的位置参数。
+                **kwargs: 传递给 ``open`` 的关键字参数。
 
             Raises:
-                OSError: 模拟文件系统无法打开日志文件。
+                OSError: 始终引发，用于模拟文件系统故障。
+
+            Returns:
+                无返回值。
             """
             raise OSError("disk unavailable")
 

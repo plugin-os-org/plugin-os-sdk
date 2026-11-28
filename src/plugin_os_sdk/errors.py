@@ -1,37 +1,39 @@
-"""
-@file: src/plugin_os_sdk/errors.py
-@brief: 定义了 SDK 的异常类.
-@details:
-- ManifestValidationError: manifest 校验失败。对应宿主 ERROR kind: invalid_manifest。
-- UnsupportedManifestVersion: manifest_version 不在宿主支持范围内。对应 ERROR kind: unsupported_manifest_version。
-- AmbiguousCapability: resolve_capability 在省略 domain 时匹配到多个 capability。
-- CapabilityUnavailable: 软依赖的 capability 在运行期不可用。
-- PluginPermissionError: SDK 包装的敏感操作被 manifest 权限拒绝。
+"""Plugin OS SDK 引发的异常类型。
+
+这些异常用于区分无效 manifest、不支持的 manifest 版本、存在歧义或不可用的能力，
+以及被插件权限拒绝的操作。
 """
 
 
 class ManifestValidationError(Exception):
-    """manifest 校验失败。对应宿主 ERROR kind: invalid_manifest。"""
+    """插件 manifest 未通过校验时引发。
+
+    对应的宿主错误类型为 ``invalid_manifest``。
+    """
 
 
 class UnsupportedManifestVersion(ManifestValidationError):
-    """manifest_version 不在宿主支持范围内。对应 ERROR kind: unsupported_manifest_version。"""
+    """宿主不支持指定 manifest 版本时引发。
+
+    对应的宿主错误类型为 ``unsupported_manifest_version``。
+    """
 
 
 class AmbiguousCapability(Exception):
-    """resolve_capability 在省略 domain 时匹配到多个 capability。
+    """能力名称在多个域中都匹配时引发。
 
-    Args:
-        capability (str): 能力名称
-        matches (list[str]): 匹配到的能力列表
+    Attributes:
+        capability: 未指定域时请求的能力名称。
+        matches: 在多个域中匹配到的能力名称。
     """
 
     def __init__(self, capability: str, matches: list[str]) -> None:
-        """resolve_capability 在省略 domain 时匹配到多个 capability。
+        """使用请求的名称和匹配结果初始化歧义异常。
 
         Args:
-            capability (str): 能力名称
-            matches (list[str]): 匹配到的能力列表
+            capability: 未指定域时请求的能力名称。
+            matches: 在多个域中匹配到的能力名称。
+
         """
         self.capability = capability
         self.matches = matches
@@ -42,25 +44,26 @@ class AmbiguousCapability(Exception):
 
 
 class CapabilityUnavailable(Exception):
-    """软依赖的 capability 在运行期不可用。"""
+    """软依赖能力在运行时不可用时引发。"""
 
 
 class PluginPermissionError(PermissionError):
-    """SDK 包装的敏感操作被 manifest 权限拒绝。
+    """manifest 权限禁止敏感 SDK 操作时引发。
 
-    Args:
-        op (str): 操作名称
-        target (str): 目标资源
-        declared (list[str]): 声明的权限列表
+    Attributes:
+        op: 正在尝试执行的操作。
+        target: 操作所针对的资源。
+        declared: 插件声明的权限。
     """
 
     def __init__(self, op: str, target: str, declared: list[str]) -> None:
-        """SDK 包装的敏感操作被 manifest 权限拒绝。
+        """使用操作和权限声明详情初始化权限异常。
 
         Args:
-            op (str): 操作名称
-            target (str): 目标资源
-            declared (list[str]): 声明的权限列表
+            op: 正在尝试执行的操作。
+            target: 操作所针对的资源。
+            declared: 插件声明的权限。
+
         """
 
         self.op = op

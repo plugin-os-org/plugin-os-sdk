@@ -51,7 +51,7 @@ PYTHON_DOCSTRING       = YES
 JAVADOC_AUTOBRIEF      = YES
 
 # 过滤器：调用 doxypypy 将 Python Docstring 转换为 Doxygen 识别的格式
-FILTER_PATTERNS        = *.py="doxypypy -a -c"
+FILTER_PATTERNS        = *.py="python tools/doxygen_filter.py"
 
 #---------------------------------------------------------------------------
 # 警告与 CI 集成

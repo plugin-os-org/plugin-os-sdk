@@ -1,21 +1,7 @@
-"""
-@file: src/plugin_os_sdk/manifest.py
-@brief: 定义 SDK manifest 的版本化数据模型和解析接口。
-@details:
-- ManifestBase: 所有 manifest 版本根模型的公共基类。
-- PluginManifest: manifest schema v1 的根模型。
-- RequiresSpec: manifest 中 requires 字段的模型。
-- ProvidesSpec: manifest 中 provides 字段的模型。
-- StorageSpec: manifest 中 storage 字段的模型。
-- PermissionsSpec: manifest 中 permissions 字段的模型。
-- NetworkAllowlist: manifest 中 permissions.network 字段的模型。
-- register_manifest_parser: 注册 manifest 主版本对应的解析器。
-- parse_manifest: 根据 manifest_version 将 TOML 字典解析为对应的 manifest 模型。
-- load_manifest: 从文件加载并解析 manifest。
-- MANIFEST_PARSERS: 支持的 manifest 主版本与解析器映射。
-- PLUGIN_ID_RE: 插件 ID 正则表达式。
-- CAPABILITY_TAG_RE: 能力标签正则表达式。
-- SEMVER_RE: SemVer 版本号正则表达式。
+"""插件 manifest 的版本化数据模型和解析器。
+
+本模块校验插件元数据、依赖、能力、存储、权限和版本约束，并提供解析器注册、
+字典解析及 TOML 文件加载功能。
 """
 
 from __future__ import annotations
@@ -32,21 +18,19 @@ from pydantic import BaseModel, Field, ValidationError, field_validator, model_v
 from .errors import ManifestValidationError, UnsupportedManifestVersion
 
 PLUGIN_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
-"""插件 ID 的正则表达式。插件 ID 长度为 2 到 64 个字符。"""
+# 插件 ID 由 2 到 64 个小写字母、数字或下划线组成。
 
 CAPABILITY_TAG_RE = re.compile(r"^capability:[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
-"""能力标签的正则表达式，例如 capability:network.http。"""
+# 能力标签采用 ``capability:domain.name`` 格式。
 
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
-"""语义化版本号的正则表达式。"""
+# 语义化版本必须包含主版本、次版本和补丁版本。
 
 
 class ManifestBase(BaseModel):
     """所有 manifest 版本根模型的公共基类。
 
-    Attributes:
-        model_config (dict): 禁止额外字段并冻结模型。
-
+    通用模型配置会禁止额外字段，并冻结模型实例。
     """
 
     model_config = {"extra": "forbid", "frozen": True}
@@ -61,11 +45,7 @@ class RequiresSpec(BaseModel):
         model_config (dict): 禁止额外字段并冻结模型。
 
     Raises:
-        ValueError: hard 或 soft 列表中存在重复项或无效值时抛出。
-
-    Functions:
-        _validate_hard: 验证硬依赖列表中的插件 ID。
-        _validate_soft: 验证软依赖列表中的能力标签。
+        ValueError: 依赖重复或包含无效值时引发。
     """
 
     model_config = {"extra": "forbid", "frozen": True}
@@ -85,7 +65,7 @@ class RequiresSpec(BaseModel):
             list[str]: 验证后的插件 ID 列表。
 
         Raises:
-            ValueError: 列表包含重复项或无效插件 ID 时抛出。
+            ValueError: 列表包含重复项或无效插件 ID 时引发。
         """
 
         if len(value) != len(set(value)):
@@ -109,7 +89,7 @@ class RequiresSpec(BaseModel):
             list[str]: 验证后的能力标签列表。
 
         Raises:
-            ValueError: 列表包含重复项或无效能力标签时抛出。
+            ValueError: 列表包含重复项或无效能力标签时引发。
         """
 
         if len(value) != len(set(value)):
@@ -130,10 +110,7 @@ class ProvidesSpec(BaseModel):
         model_config (dict): Pydantic 模型配置，禁止额外字段并冻结模型。
 
     Raises:
-        ValueError: capabilities 列表中包含重复项或无效能力标签时抛出。
-
-    Functions:
-        _validate_caps: 验证 capabilities 列表中的能力标签。
+        ValueError: 能力重复或格式无效时引发。
     """
 
     model_config = {"extra": "forbid", "frozen": True}
@@ -152,7 +129,7 @@ class ProvidesSpec(BaseModel):
             list[str]: 验证后的能力标签列表。
 
         Raises:
-            ValueError: 列表包含重复项或无效能力标签时抛出。
+            ValueError: 列表包含重复项或无效能力标签时引发。
         """
 
         if len(value) != len(set(value)):
@@ -172,14 +149,11 @@ class StorageSpec(BaseModel):
 
     Attributes:
         required (bool): 是否需要存储。
-        quota_mb (int | None): 存储配额，单位为 MB。
+        quota_mb: 存储配额，单位为 MB。
         model_config (dict): Pydantic 模型配置，禁止额外字段并冻结模型。
 
     Raises:
-        ValueError: required=false 时设置 quota_mb，或 quota_mb 小于 1 时抛出。
-
-    Functions:
-        _quota_requires_storage: 验证 quota_mb 是否需要 required=true。
+        ValueError: 未声明需要存储却指定了配额，或配额小于 1 时引发。
     """
 
     model_config = {"extra": "forbid", "frozen": True}
@@ -195,7 +169,7 @@ class StorageSpec(BaseModel):
             StorageSpec: 验证后的 StorageSpec 实例。
 
         Raises:
-            ValueError: required=false 且设置了 quota_mb 时抛出。
+            ValueError: 未声明需要存储却指定了配额时引发。
         """
 
         if not self.required and self.quota_mb is not None:
@@ -209,12 +183,13 @@ class StorageSpec(BaseModel):
 class NetworkAllowlist(BaseModel):
     """manifest 中 permissions.network 字段的允许列表模型。
 
+    ``allow`` 字段列出插件可以访问的网络地址。
+
     Attributes:
-        allow (list[str]): 允许访问的网络地址列表。
         model_config (dict): Pydantic 模型配置，禁止额外字段并冻结模型。
 
     Raises:
-        ValueError: allow 列表为空时抛出。
+        ValueError: 允许列表为空时引发。
 
 
     """
@@ -227,13 +202,14 @@ class NetworkAllowlist(BaseModel):
 class PermissionsSpec(BaseModel):
     """manifest 中的 permissions 字段模型。
 
+    ``allow_degraded_sandbox`` 字段控制插件是否可以在沙箱降级的情况下运行。
+
     Attributes:
         fs_read (list[str]): 允许读取的文件系统路径列表。
         fs_write (list[str]): 允许写入的文件系统路径列表。
-        network (bool | NetworkAllowlist): 网络访问权限。
+        network: 网络访问权限。
         env (list[str]): 允许访问的环境变量名称列表。
         subprocess (bool): 是否允许启动子进程。
-        allow_degraded_sandbox (bool): 是否允许降级沙箱模式运行。
         model_config (dict): Pydantic 模型配置，禁止额外字段并冻结模型。
 
 
@@ -254,14 +230,15 @@ class PluginManifest(ManifestBase):
 
     描述插件的元数据、入口、依赖、能力、存储需求和运行权限。
     该模型对应 manifest 主版本 1。
+    可选元数据包括描述、作者、许可证和配置 schema 引用。
 
     Attributes:
         id (str): 插件唯一标识符。
         name (str): 插件名称。
         version (str): 插件自身的 SemVer 版本号。
-        description (str | None): 可选的插件描述。
-        author (str | None): 可选的作者名称。
-        license (str | None): 可选的许可证标识或名称。
+        description: 插件的可选描述。
+        author (str): 可选作者名称。
+        license: 可选许可证标识符或名称。
         execution (Literal["subprocess"]): 插件执行方式，目前仅支持 subprocess。
         entry_module (str): 插件入口模块名称。
         entry_class (str): 插件入口类名称。
@@ -274,22 +251,15 @@ class PluginManifest(ManifestBase):
         engines_host (str): 插件要求的宿主版本范围。
         storage (StorageSpec): 插件的存储需求和配额。
         permissions (PermissionsSpec): 插件运行所需的权限。
-        config_schema (str | None): 可选的插件配置 schema 路径或标识。
+        config_schema: 插件配置 schema 的可选路径或标识符。
 
     Raises:
-        ValueError: 字段格式或模型级约束校验失败时抛出。
-
-    Functions:
-        _validate_id: 验证插件 ID 格式。
-        _validate_semver: 验证插件版本号是否符合 SemVer 格式。
-        _validate_manifest_version: 验证 manifest 版本是否属于 1.x。
-        _validate_specifier: 验证 API 或宿主版本范围表达式。
-        _no_self_dependency: 验证插件没有硬依赖自身。
+        ValueError: 字段或模型级约束无效时引发。
     """
 
     id: str = Field(..., min_length=2, max_length=64)
     name: str = Field(..., min_length=1, max_length=128)
-    version: str
+    version: str = Field(...)
     description: str | None = Field(default=None, max_length=1024)
     author: str | None = Field(default=None, max_length=128)
     license: str | None = Field(default=None, max_length=64)
@@ -325,7 +295,7 @@ class PluginManifest(ManifestBase):
             str: 验证后的插件 ID。
 
         Raises:
-            ValueError: 插件 ID 不符合规定格式时抛出。
+            ValueError: 插件 ID 不符合规定格式时引发。
         """
 
         if not PLUGIN_ID_RE.fullmatch(value):
@@ -345,7 +315,7 @@ class PluginManifest(ManifestBase):
             str: 验证后的插件版本号。
 
         Raises:
-            ValueError: 版本号不是 SemVer 格式时抛出。
+            ValueError: 版本不符合 SemVer 格式时引发。
         """
 
         if not SEMVER_RE.fullmatch(value):
@@ -365,7 +335,7 @@ class PluginManifest(ManifestBase):
             str: 验证后的 manifest 版本号。
 
         Raises:
-            ValueError: manifest 版本不是 1.x 格式时抛出。
+            ValueError: manifest 版本不符合受支持的 1.x 格式时引发。
         """
 
         if not re.fullmatch(r"1\.\d+", value):
@@ -387,7 +357,7 @@ class PluginManifest(ManifestBase):
             str: 验证后的版本范围表达式。
 
         Raises:
-            ValueError: 版本范围表达式无效时抛出。
+            ValueError: 版本范围表达式无效时引发。
         """
 
         try:
@@ -407,7 +377,7 @@ class PluginManifest(ManifestBase):
             PluginManifest: 验证后的 PluginManifest 实例。
 
         Raises:
-            ValueError: 插件 ID 出现在 requires.hard 中时抛出。
+            ValueError: 插件 ID 出现在 ``requires.hard`` 中时引发。
         """
 
         if self.id in self.requires.hard:
@@ -438,6 +408,9 @@ def register_manifest_parser(
 
     Raises:
         ValueError: 指定主版本已经注册解析器时抛出。
+
+    Returns:
+        None.
     """
 
     if major in MANIFEST_PARSERS:

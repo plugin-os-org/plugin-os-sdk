@@ -1,15 +1,6 @@
-"""!
-@file src/plugin_os_sdk/ctx.py
-@brief 定义了SDK向插件段暴露的协议接口.
-@details
-- 包含插件上下文、能力代理、存储代理、日志代理、文件系统代理和网络代理等协议定义，以及插件基类.
-- CapabilityProxy 插件访问宿主/外部能力的协议, 通过它可以调用宿主/外部能力方法.
-- StorageFacade 插件访问宿主存储能力的代理对象, 通过它可以进行键值存储操作.
-- LoggerFacade 插件访问宿主日志能力的代理对象, 通过它可以记录不同级别的日志.
-- FsFacade 插件访问宿主文件系统能力的代理对象, 通过它可以进行文件读写操作.
-- NetFacade 插件访问宿主网络能力的代理对象, 通过它可以发起 HTTP 请求.
-- PluginContext 插件在 on_enable 时拿到的上下文, 包含插件ID、配置、服务获取、能力调用、事件发布订阅等方法.
-- BasePlugin 插件基类, 子类实现生命周期钩子，不直接操作宿主内部对象. 包含 on_enable、on_disable、on_shutdown 和 on_config_change 等方法.
+"""提供给插件实现使用的协议和基类。
+
+本模块定义 SDK 插件使用的插件上下文、宿主服务门面、能力接口和生命周期钩子。
 """
 
 from __future__ import annotations
@@ -20,11 +11,7 @@ from typing import Any, Protocol, runtime_checkable
 
 @runtime_checkable
 class CapabilityProxy(Protocol):
-    """插件访问宿主/外部能力的协议, 通过它可以调用宿主/外部能力方法.
-
-    Functions:
-        call 调用宿主/外部能力方法.
-    """
+    """定义调用宿主或外部能力的接口。"""
 
     async def call(
         self,
@@ -32,179 +19,178 @@ class CapabilityProxy(Protocol):
         params: dict[str, Any] | None = None,
         timeout: float | None = None,
     ) -> Any:
-        """调用宿主/外部能力方法.
+        """调用宿主或外部能力公开的方法。
 
         Args:
-            method (str): 能力名称
-            params (dict[str, Any] | None, optional): 传递的参数. Defaults to None.
-            timeout (float | None, optional): 超时时间(s). Defaults to None.
+            method: 要调用的能力方法名称。
+            params: 传递给该方法的参数。
+            timeout: 可选超时时间，单位为秒。
 
         Returns:
-            Any: 返回结果
+            能力方法返回的结果。
         """
         ...
 
 
 @runtime_checkable
 class StorageFacade(Protocol):
-    """插件访问宿主存储能力的代理对象, 通过它可以进行键值存储操作.
-
-    Functions:
-        get: 获取存储的值.
-        get_many: 大批量获取存储的值.
-        set: 设置存储的值.
-        get_many: 大批量设置存储的值.
-        list: 列出存储的键.
-        delete: 删除存储的键.
-    """
+    """定义供插件使用的宿主键值存储接口。"""
 
     async def get(self, key: str) -> Any | None:
-        """获取存储的值.
+        """从存储中读取一个值。
 
         Args:
-            key (str): 查询的键名称
+            key: 要读取的键名。
 
         Returns:
-            Any | None: 返回的值，若对应值不存在则返回 None
+            存储的值；键不存在时返回 ``None``。
         """
         ...
 
     async def get_many(self, keys: list[str]) -> dict[str, Any]:
-        """大批量获取存储的值 (默认上限为 1k).
+        """通过一次请求读取多个值。
 
         Args:
-            keys (list[str]): 由查询的键名称构成的列表
+            keys: 要读取的键名列表。
 
         Returns:
-            dict[str, Any]: 返回的值的字典，若对应键不存在则对应值返回 None
+            键到值的映射；不存在的键对应 ``None``。
         """
         ...
 
     async def set(
         self, key: str, value: Any, idempotency_key: str | None = None
     ) -> None:
-        """设置存储的值.
+        """将值存储到指定键名下。
 
         Args:
-            key (str): 需设置的键名称（不存在则新建）
-            value (Any): 要储存的值
-            idempotency_key (str | None, optional): 对应的幂等键名称. Defaults to None.
+            key: 要创建或更新的键名。
+            value: 要存储的值。
+            idempotency_key: 可选幂等键，用于保证操作的幂等性。
+
+        Returns:
+            无返回值。
         """
         ...
 
     async def set_many(self, items: dict[str, Any]) -> None:
-        """大批量设置存储的值.
+        """通过一次请求存储多个键值对。
 
         Args:
-            items (dict[str, Any]): 需设置的键值对字典
+            items: 要存储的键值映射。
+
+        Returns:
+            无返回值。
         """
         ...
 
     async def list(self, prefix: str) -> list[str]:
-        """列出存储的键.
+        """列出匹配指定前缀的存储键。
 
         Args:
-            prefix (str): 需要匹配的前缀
+            prefix: 返回键必须匹配的前缀。
 
         Returns:
-            list[str]: 列出来的键列表
+            匹配的键名列表。
         """
         ...
 
     async def delete(self, key: str) -> None:
-        """删除存储的键.
+        """从存储中删除一个键。
 
         Args:
-            key (str): 需要删除的键的名称
+            key: 要删除的键名。
+
+        Returns:
+            无返回值。
         """
         ...
 
 
 @runtime_checkable
 class LoggerFacade(Protocol):
-    """插件访问宿主日志能力的代理对象, 通过它可以记录不同级别的日志.
-
-    Functions:
-        debug 记录DEBUG级别日志.
-        info 记录INFO级别日志.
-        warning 记录WARNING级别日志.
-        error 记录ERROR级别日志.
-    """
+    """定义插件可用的宿主日志接口。"""
 
     def debug(self, message: str, extra: Any | None = None) -> None:
-        """记录DEBUG级别日志.
+        """记录调试级别的消息。
 
         Args:
-            message (str): 消息文本
-            extra (Any | None, optional): 需要携带的额外信息对象. Defaults to None.
+            message: 便于阅读的日志消息。
+            extra: 与消息关联的可选结构化字段。
+
+        Returns:
+            无返回值。
         """
         ...
 
     def info(self, message: str, extra: Any | None = None) -> None:
-        """记录INFO级别日志.
+        """记录信息级别的消息。
 
         Args:
-            message (str): 消息文本
-            extra (Any | None, optional): 需要携带的额外信息对象. Defaults to None.
+            message: 便于阅读的日志消息。
+            extra: 与消息关联的可选结构化字段。
+
+        Returns:
+            无返回值。
         """
         ...
 
     def warning(self, message: str, extra: Any | None = None) -> None:
-        """记录WARNING级别日志.
+        """记录警告级别的消息。
 
         Args:
-            message (str): 消息文本
-            extra (Any | None, optional): 需要携带的额外信息对象. Defaults to None.
+            message: 便于阅读的日志消息。
+            extra: 与消息关联的可选结构化字段。
+
+        Returns:
+            无返回值。
         """
         ...
 
     def error(self, message: str, extra: Any | None = None) -> None:
-        """记录ERROR级别日志.
+        """记录错误级别的消息。
 
         Args:
-            message (str): 消息文本
-            extra (Any | None, optional): 需要携带的额外信息对象. Defaults to None.
+            message: 便于阅读的日志消息。
+            extra: 与消息关联的可选结构化字段。
+
+        Returns:
+            无返回值。
         """
         ...
 
 
 @runtime_checkable
 class FsFacade(Protocol):
-    """插件访问宿主文件系统能力的代理对象, 通过它可以进行文件读写操作.
-
-    Functions:
-        read 读取指定文件，返回字节对象
-        write 写入数据到指定文件
-    """
+    """定义由宿主代理的文件读写接口。"""
 
     def read(self, path: str) -> bytes:
-        """读取指定文件，返回字节对象.
+        """读取文件并以字节形式返回内容。
 
         Args:
-            path (str): 文件路径
+            path: 要读取的文件路径。
 
         Returns:
-            bytes: 文件内容
+            文件内容。
         """
         ...
 
     def write(self, path: str, data: bytes) -> None:
-        """写入数据到指定文件.
+        """将字节写入文件。
 
         Args:
-            path (str): 文件路径
-            data (bytes): 要写入的数据
+            path: 要写入的文件路径。
+            data: 要写入的字节。
+
+        Returns:
+            无返回值。
         """
         ...
 
 
 @runtime_checkable
 class NetFacade(Protocol):
-    """插件访问宿主网络能力的代理对象, 通过它可以发起 HTTP 请求.
-
-    Functions:
-        request 发起 HTTP 请求，返回响应字典
-    """
+    """定义由宿主代理的 HTTP 请求接口。"""
 
     async def request(
         self,
@@ -213,47 +199,40 @@ class NetFacade(Protocol):
         headers: dict[str, str] | None = None,
         body: str | None = None,
     ) -> dict[str, Any]:
-        """发起 HTTP 请求，返回响应字典.
+        """通过宿主发送 HTTP 请求。
 
         Args:
-            url (str): 请求的 URL
-            method (str, optional): 请求方法. Defaults to "GET".
-            headers (dict[str, str] | None, optional): 请求头. Defaults to None.
-            body (str | None, optional): 请求体. Defaults to None.
+            url: 请求的 URL。
+            method: HTTP 方法，默认为 ``"GET"``。
+            headers: 可选请求标头。
+            body: 可选请求正文。
 
         Returns:
-            dict[str, Any]: 响应字典
+            宿主返回的响应数据。
         """
         ...
 
 
 class PluginContext(Protocol):
-    """插件在 on_enable 时拿到的上下文.
+    """提供插件身份、配置和宿主服务。
+
+    上下文提供当前插件的 ``plugin_id`` 和配置，以及宿主服务与能力解析功能。
 
     Attributes:
-        plugin_id (str): 插件 ID
-        config (dict[str, Any]): 插件配置字典
-
-    Functions:
-        get_service 获取 Internal 服务代理（如 'logger', 'storage', 'metrics'）.
-        call 调用宿主/外部能力方法.
-        emit 发布事件到宿主/外部能力.
-        subscribe 订阅宿主/外部能力事件.
-        resolve_capability 解析能力名称，返回对应的 CapabilityProxy 或 None.
-
+        config: 提供给插件的配置值。
     """
 
     plugin_id: str
     config: dict[str, Any]
 
     def get_service(self, name: str) -> Any | None:
-        """获取 Internal 服务代理（如 'logger', 'storage', 'metrics'）.
+        """按名称获取宿主提供的内部服务。
 
         Args:
-            name (str): 服务名称
+            name: 服务名称，例如 ``"logger"`` 或 ``"storage"``。
 
         Returns:
-            Any | None: 服务代理对象或 None
+            服务代理；服务不可用时返回 ``None``。
         """
         ...
 
@@ -264,80 +243,96 @@ class PluginContext(Protocol):
         params: dict[str, Any] | None = None,
         timeout: float = 30.0,
     ) -> Any:
-        """调用宿主/外部能力方法.
+        """调用宿主或外部能力公开的方法。
 
         Args:
-            target (str): 目标插件/宿主能力
-            method (str): 能力名称
-            params (dict[str, Any] | None, optional): 请求参数. Defaults to None.
-            timeout (float, optional): 超时时间. Defaults to 30.0.
+            target: 要调用的插件或宿主能力。
+            method: 目标公开的方法。
+            params: 传递给方法的参数。
+            timeout: 请求超时时间，单位为秒，默认为 ``30.0``。
 
         Returns:
-            Any: 响应数据
+            目标方法返回的数据。
         """
         ...
 
     async def emit(self, topic: str, payload: dict[str, Any]) -> None:
-        """发布事件到宿主/外部能力.
+        """向宿主发布事件。
 
         Args:
-            topic (str): 事件主题
-            payload (dict[str, Any]): 事件负载
+            topic: 事件主题。
+            payload: 事件数据。
+
+        Returns:
+            无返回值。
         """
         ...
 
     async def subscribe(
         self, topic: str, handler: Callable[[str, dict[str, Any]], Awaitable[None]]
     ) -> None:
-        """订阅宿主/外部能力事件.
+        """为事件主题订阅异步处理器。
 
         Args:
-            topic (str): 事件主题
-            handler (Callable[[str, dict[str, Any]], Awaitable[None]]): 事件处理回调函数
+            topic: 要订阅的事件主题。
+            handler: 接收主题和事件数据的异步回调。
+
+        Returns:
+            无返回值。
         """
         ...
 
     def resolve_capability(
         self, capability: str, domain: str | None = None
     ) -> CapabilityProxy | None:
-        """解析能力名称，返回对应的 CapabilityProxy 或 None.
+        """按名称和可选域解析能力。
 
         Args:
-            capability (str): 能力名称
-            domain (str | None, optional): 负责该能力的插件名称，空则自动检索. Defaults to None.
+            capability: 要解析的能力名称。
+            domain: 可选搜索域；省略时搜索所有域。
 
         Returns:
-            CapabilityProxy | None: 对应的能力代理对象或 None
+            匹配的代理；没有可用能力时返回 ``None``。
         """
         ...
 
 
 class BasePlugin:
-    """插件基类.子类实现生命周期钩子，不直接操作宿主内部对象.
+    """插件生命周期实现的基类。
 
-    Functions:
-        on_enable 插件被启用时触发，获取 PluginContext 对象.
-        on_disable 插件被禁用时触发，释放 on_enable 中获取的资源.
-        on_shutdown 子进程退出前的最后清理.
-        on_config_change 配置热重载时触发（需配合 LifecycleManager 的控制面指令）.
+    子类应重写生命周期钩子，而不是直接访问宿主内部实现。
     """
 
     async def on_enable(self, ctx: PluginContext) -> None:
-        """插件被启用时触发，获取 PluginContext 对象.
+        """插件启用时调用。
 
         Args:
-            ctx (PluginContext): 插件上下文对象
+            ctx: 宿主提供的插件上下文。
+
+        Returns:
+            无返回值。
         """
 
     async def on_disable(self) -> None:
-        """释放 on_enable 中获取的资源."""
+        """释放插件启用期间获取的资源。
+
+        Returns:
+            无返回值。
+        """
 
     async def on_shutdown(self) -> None:
-        """子进程退出前的最后清理."""
+        """插件进程退出前执行最终清理。
+
+        Returns:
+            无返回值。
+        """
 
     async def on_config_change(self, new_config: dict[str, Any]) -> None:
-        """配置热重载时触发（需配合 LifecycleManager 的控制面指令）.
+        """插件配置重新加载时调用。
 
         Args:
-            new_config (dict[str, Any]): 新的配置字典
+            new_config: 更新后的配置值。
+
+        Returns:
+            无返回值。
         """
