@@ -1,0 +1,19 @@
+<map id="plugin_os_sdk.manifest.PluginManifest" name="plugin_os_sdk.manifest.PluginManifest">
+<area shape="rect" id="Node000001" title="manifest schema v1 的根模型。" alt="" coords="572,98,792,143"/>
+<area shape="rect" id="Node000002" href="$classplugin__os__sdk_1_1manifest_1_1ManifestBase.html" title="所有 manifest 版本根模型的公共基类。" alt="" coords="158,5,427,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="442,28,496,38,549,51,600,72,647,98,641,98,598,77,548,56,495,43,442,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,109,99,137"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="74,97,107,68,147,43,184,32,179,35,149,48,110,73,78,100"/>
+<area shape="rect" id="Node000004" href="$classplugin__os__sdk_1_1manifest_1_1RequiresSpec.html" title="manifest 中的 requires 字段模型。" alt="" coords="159,57,426,85"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="113,105,122,102,147,95,210,84,206,87,149,100,123,107,115,109"/>
+<area shape="rect" id="Node000005" href="$classplugin__os__sdk_1_1manifest_1_1ProvidesSpec.html" title="manifest 中的 provides 字段模型。" alt="" coords="160,109,426,137"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="114,121,161,122,157,125,115,126"/>
+<area shape="rect" id="Node000006" href="$classplugin__os__sdk_1_1manifest_1_1StorageSpec.html" title="manifest 中的 storage 字段模型。" alt="" coords="162,163,423,190"/>
+<area shape="poly" id="edge8_Node000006_Node000003" title=" " alt="" coords="113,137,149,146,215,161,210,163,147,151,114,143"/>
+<area shape="rect" id="Node000007" href="$classplugin__os__sdk_1_1manifest_1_1PermissionsSpec.html" title="manifest 中的 permissions 字段模型。" alt="" coords="148,216,437,244"/>
+<area shape="poly" id="edge10_Node000007_Node000003" title=" " alt="" coords="77,145,110,175,149,199,188,215,183,216,147,204,107,179,76,151"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="442,79,549,91,574,97,569,98,548,96,442,84"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="441,119,574,121,569,122,441,125"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="438,164,548,150,590,144,595,143,549,155,439,169"/>
+<area shape="poly" id="edge9_Node000001_Node000007" title=" " alt="" coords="452,214,500,204,547,191,600,168,645,144,650,142,603,173,549,196,502,209,452,219"/>
+</map>

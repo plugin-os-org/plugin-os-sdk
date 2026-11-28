@@ -1,0 +1,5 @@
+<map id="plugin_os_sdk.ctx.NetFacade" name="plugin_os_sdk.ctx.NetFacade">
+<area shape="rect" id="Node000001" title="定义由宿主代理的 HTTP 请求接口。" alt="" coords="5,81,215,109"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="73,5,147,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="112,47,112,82,108,79,108,51"/>
+</map>

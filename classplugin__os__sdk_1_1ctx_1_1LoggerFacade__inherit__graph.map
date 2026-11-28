@@ -1,0 +1,7 @@
+<map id="plugin_os_sdk.ctx.LoggerFacade" name="plugin_os_sdk.ctx.LoggerFacade">
+<area shape="rect" id="Node000001" title="定义插件可用的宿主日志接口。" alt="" coords="9,81,195,126"/>
+<area shape="rect" id="Node000003" href="$classplugin__os__sdk_1_1log_1_1TuiLocalLogger.html" title="为 TUI 插件提供文件和内存日志记录。" alt="" coords="5,174,199,218"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,139,104,174,100,173,100,143"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="65,5,139,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,46,105,81,99,80,101,51"/>
+</map>

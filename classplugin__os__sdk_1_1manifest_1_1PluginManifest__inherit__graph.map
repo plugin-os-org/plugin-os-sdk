@@ -1,0 +1,7 @@
+<map id="plugin_os_sdk.manifest.PluginManifest" name="plugin_os_sdk.manifest.PluginManifest">
+<area shape="rect" id="Node000001" title="manifest schema v1 的根模型。" alt="" coords="30,157,249,201"/>
+<area shape="rect" id="Node000002" href="$classplugin__os__sdk_1_1manifest_1_1ManifestBase.html" title="所有 manifest 版本根模型的公共基类。" alt="" coords="5,81,274,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="141,123,142,157,137,155,138,127"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="93,5,186,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="141,46,142,81,137,80,138,51"/>
+</map>

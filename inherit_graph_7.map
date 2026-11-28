@@ -1,0 +1,17 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,164,80,192"/>
+<area shape="rect" id="Node000001" href="$classplugin__os__sdk_1_1ctx_1_1CapabilityProxy.html" title="定义调用宿主或外部能力的接口。" alt="" coords="129,5,336,50"/>
+<area shape="poly" id="edge14_Node000000_Node000001" title=" " alt="" coords="55,149,84,104,103,80,126,60,149,48,146,53,129,64,107,84,88,107,60,152"/>
+<area shape="rect" id="Node000002" href="$classplugin__os__sdk_1_1ctx_1_1FsFacade.html" title="定义由宿主代理的文件读写接口。" alt="" coords="132,74,333,102"/>
+<area shape="poly" id="edge15_Node000000_Node000002" title=" " alt="" coords="67,152,95,130,126,111,158,100,154,104,129,115,98,134,71,155"/>
+<area shape="rect" id="Node000003" href="$classplugin__os__sdk_1_1ctx_1_1LoggerFacade.html" title="定义插件可用的宿主日志接口。" alt="" coords="140,125,325,170"/>
+<area shape="poly" id="edge16_Node000000_Node000003" title=" " alt="" coords="93,168,141,161,137,165,96,172"/>
+<area shape="rect" id="Node000005" href="$classplugin__os__sdk_1_1ctx_1_1NetFacade.html" title="定义由宿主代理的 HTTP 请求接口。" alt="" coords="128,194,337,222"/>
+<area shape="poly" id="edge18_Node000000_Node000005" title=" " alt="" coords="94,184,141,192,136,195,96,189"/>
+<area shape="rect" id="Node000006" href="$classplugin__os__sdk_1_1ctx_1_1PluginContext.html" title="提供插件身份、配置和宿主服务。" alt="" coords="142,245,323,290"/>
+<area shape="poly" id="edge19_Node000000_Node000006" title=" " alt="" coords="75,199,129,231,158,244,152,245,126,235,75,204"/>
+<area shape="rect" id="Node000007" href="$classplugin__os__sdk_1_1ctx_1_1StorageFacade.html" title="定义供插件使用的宿主键值存储接口。" alt="" coords="137,315,328,359"/>
+<area shape="poly" id="edge20_Node000000_Node000007" title=" " alt="" coords="57,204,87,254,106,279,129,300,149,314,144,314,126,304,102,282,82,257,55,209"/>
+<area shape="rect" id="Node000004" href="$classplugin__os__sdk_1_1log_1_1TuiLocalLogger.html" title="为 TUI 插件提供文件和内存日志记录。" alt="" coords="385,125,578,170"/>
+<area shape="poly" id="edge17_Node000003_Node000004" title=" " alt="" coords="340,145,387,147,382,148,341,150"/>
+</map>

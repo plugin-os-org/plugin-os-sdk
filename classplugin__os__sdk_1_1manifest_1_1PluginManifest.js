@@ -1,0 +1,27 @@
+var classplugin__os__sdk_1_1manifest_1_1PluginManifest =
+[
+    [ "_no_self_dependency", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a7ac2949e16906cdcb6131ea88d489b71", null ],
+    [ "_validate_id", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#abfb03a0f66cc85d76133d289a84bbb3a", null ],
+    [ "_validate_manifest_version", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a101fd22e7b0e2f48bb6b49336fc3cb6a", null ],
+    [ "_validate_semver", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a9d9c3154ef91edff183e88740b992679", null ],
+    [ "_validate_specifier", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#aaa0b3a599f81981645ba27caed754090", null ],
+    [ "api_version", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a8cf4857898dc13fd0bc4487d1687f79e", null ],
+    [ "author", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#ae89034f464777725c266ddb8fa05f1cd", null ],
+    [ "auto_start", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a4e085f5200916bca5fe2adf9b3416a39", null ],
+    [ "config_schema", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a5cdb4eb06d2d7b2f7d9f2546b58b89a4", null ],
+    [ "description", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#abdf77d487b31f5b57423d892e920b8de", null ],
+    [ "engines_host", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#afea64c5eff62a1a43262b5a6dfb6aa83", null ],
+    [ "entry_class", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a6ca9fefa7d427ee824e8be1145f68ce4", null ],
+    [ "entry_module", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a72a90e0f6c397c32c1e622f9d5197093", null ],
+    [ "execution", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a6b114f848b9de5f0710057fa3220e2ae", null ],
+    [ "id", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a43ea30653a4ed7b4bc2a8920b9d194d1", null ],
+    [ "license", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#ab03c4db755ad5d6085642a8167e79cfc", null ],
+    [ "manifest_version", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a78eecbe6387656fb83bab61a8c9ee6a6", null ],
+    [ "name", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#afea9a33579f16b54424ede101dab59ef", null ],
+    [ "permissions", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#aa31e3560314295357b4422692fac468b", null ],
+    [ "provides", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a6d049ef999c444ebf5d5cef5aebf71d4", null ],
+    [ "requires", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a5679d7f8c1a8383f85e71150a2a3873c", null ],
+    [ "startup_priority", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#aa875711e0759404c7f9077baa8726b27", null ],
+    [ "storage", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#ad414a2a3ac7644b2d1c575cc7bf1bd31", null ],
+    [ "version", "classplugin__os__sdk_1_1manifest_1_1PluginManifest.html#a39125ff9f119d4fdb69f66cbada29fda", null ]
+];

@@ -1,0 +1,7 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,36,91,64"/>
+<area shape="rect" id="Node000001" href="$classUnsupportedManifestVersion.html" title="插件 manifest 未通过校验时引发。" alt="" coords="150,5,360,33"/>
+<area shape="poly" id="edge11_Node000000_Node000001" title=" " alt="" coords="105,39,160,32,155,35,107,44"/>
+<area shape="rect" id="Node000002" href="$classplugin__os__sdk_1_1errors_1_1AmbiguousCapability.html" title="能力名称在多个域中都匹配时引发。" alt="" coords="139,57,371,102"/>
+<area shape="poly" id="edge12_Node000000_Node000002" title=" " alt="" coords="106,55,141,62,136,63,106,61"/>
+</map>
