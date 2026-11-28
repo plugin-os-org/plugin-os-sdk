@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, 'feature/**' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 根据你的需求设置版本矩阵。3.15还在开发中，GitHub环境可能还没准备好，建议先跑 11-14
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true # 开启缓存，第二次跑 CI 会飞快
+          cache-dependency-glob: "uv.lock"
+          
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+        
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+        
+      - name: Lint with ruff
+        run: uv run ruff check .
+        
+      - name: Type check with mypy
+        run: uv run mypy . --strict
+        
+      - name: Test with pytest
+        run: uv run pytest

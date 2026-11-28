@@ -1,0 +1,92 @@
+# Doxyfile for Plugin OS (Python)
+
+#---------------------------------------------------------------------------
+# Project related configuration options
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "Plugin OS"
+PROJECT_BRIEF          = "Industrial-Grade Microkernel-based Plugin Operating System"
+OUTPUT_DIRECTORY       = ./docs
+CREATE_SUBDIRS         = NO
+OUTPUT_LANGUAGE        = English
+BRIEF_MEMBER_DESC      = YES
+REPEAT_BRIEF           = YES
+
+#---------------------------------------------------------------------------
+# Build related configuration options
+#---------------------------------------------------------------------------
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+
+#---------------------------------------------------------------------------
+# Configuration options related to the input files
+#---------------------------------------------------------------------------
+INPUT                  = ./src/plugin_os_sdk ./tests
+FILE_PATTERNS          = *.py
+RECURSIVE              = YES
+
+# 排除生成目录和缓存目录
+EXCLUDE                = ./docs \
+                         ./build \
+                         ./dist \
+                         ./.venv
+EXCLUDE_PATTERNS       = */__pycache__/* \
+                         */.pytest_cache/*
+
+#---------------------------------------------------------------------------
+# Python 相关核心配置
+#---------------------------------------------------------------------------
+# 映射 .py 后缀为 Python 语言
+EXTENSION_MAPPING      = py=Python
+
+# 启用 Java 优化模式（Doxygen 处理 Python 的底层兼容逻辑，必须开启）
+OPTIMIZE_OUTPUT_JAVA   = YES
+
+# 启用 Python Docstring 解析
+PYTHON_DOCSTRING       = YES
+
+# 自动提取第一行作为简短描述
+JAVADOC_AUTOBRIEF      = YES
+
+# 过滤器：调用 doxypypy 将 Python Docstring 转换为 Doxygen 识别的格式
+FILTER_PATTERNS        = *.py="python tools/doxygen_filter.py"
+
+#---------------------------------------------------------------------------
+# 警告与 CI 集成
+#---------------------------------------------------------------------------
+# CI 强制要求：将警告视为错误（注释缺失、格式错误将导致构建失败）
+WARN_AS_ERROR          = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+
+#---------------------------------------------------------------------------
+# HTML 输出配置
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_COLORSTYLE_HUE    = 220
+HTML_COLORSTYLE_SAT    = 100
+HTML_COLORSTYLE_GAMMA  = 80
+
+# 生成导航树
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+
+#---------------------------------------------------------------------------
+# XML 输出 (为未来接入 Sphinx + Breathe 预留)
+#---------------------------------------------------------------------------
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+
+#---------------------------------------------------------------------------
+# 其他
+#---------------------------------------------------------------------------
+# 如果使用 Graphviz，可以生成调用图 (CI 中需安装 graphviz)
+HAVE_DOT               = YES
+DOT_GRAPH_MAX_NODES    = 50
+DOT_IMAGE_FORMAT       = svg
+CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
